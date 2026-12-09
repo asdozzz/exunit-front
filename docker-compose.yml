@@ -3,6 +3,11 @@ services:
   app:
     build:
       context: .
+      cache_from:
+        - ${UNITMAN_REG:+type=registry,ref=${UNITMAN_REG}/${UNITMAN_CACHE_NAMESPACE}/app:${UNITMAN_CACHE_TAG}}
+        - ${UNITMAN_REG:+type=registry,ref=${UNITMAN_REG}/${UNITMAN_CACHE_NAMESPACE}/app:master}
+      cache_to:
+        - ${UNITMAN_REG:+type=registry,ref=${UNITMAN_REG}/${UNITMAN_CACHE_NAMESPACE}/app:${UNITMAN_CACHE_TAG},mode=max}
     env_file: ".env.local"
     stdin_open: true             # Позволяет корректно обрабатывать сигналы завершения
     tty: true
