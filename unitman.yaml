@@ -4,8 +4,8 @@ variables:
     type: string
     defaultValue: "http://localhost:8081/api"
     helper:
-      # Укажите projectId проекта бэкенда (exunit-php) в Unitman.
-      projectId: 01a1973b-e6b8-7081-a590-acbd147068a0
+      # projectId проекта бэкенда (exunit-php) в Unitman.
+      projectId: 01a2561f-6627-733c-a6c4-f91a7f2d627b
       service: nginx
       port: 8081
       suffix: /api
