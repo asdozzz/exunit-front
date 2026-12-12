@@ -12,7 +12,9 @@ const rawBase = (
 // поэтому браузер не ходит на хост фронта «в никуда».
 const API_BASE = !rawBase ? '/api' : rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`
 
-if (!rawBase) {
+if (rawBase) {
+  console.info(`[todo-api] базовый адрес API: ${API_BASE}`)
+} else {
   console.info(
     '[todo-api] VITE_API_URL не задан, запросы идут через прокси фронта: /api'
   )

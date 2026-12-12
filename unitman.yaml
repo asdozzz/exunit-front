@@ -29,12 +29,17 @@ build:
   image: asdozzz/dind-unit:latest
 
 prepare:
-  - envsubst < .env.dist > .env.local
+  # Поддерживаем UNITMAN_<ID>, UNITMAN_PV_<ID> и «сырое» имя переменной.
+  - sh scripts/prepare-env.sh
 
 reset_prepare:
   - rm -rf .env.local
 
 up:
+  # Повторно применяем значения переменных перед запуском: если юнит
+  # перезапускают после изменения VITE_API_URL, .env.local не останется
+  # старым.
+  - sh scripts/prepare-env.sh
   - docker-compose up -d --build
 
 down:

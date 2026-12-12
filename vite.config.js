@@ -12,8 +12,15 @@ const DEFAULT_PROXY_TARGET = 'http://todoback.exunit-php:8081'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
+  // Значение helper-переменной Unitman (в prepare/up приходит как UNITMAN_<ID>,
+  // переменные проекта — как UNITMAN_PV_<ID>). Дополнительно смотрим «сырые»
+  // имена из .env.local — на случай, если Unitman пробросил их без префикса.
   const runtimeApiUrl =
-    env.UNITMAN_VITE_API_URL || env.UNITMAN_PV_VITE_API_URL || ''
+    env.UNITMAN_VITE_API_URL ||
+    env.UNITMAN_PV_VITE_API_URL ||
+    env.VITE_API_URL ||
+    env.VITE_API_URL_PV ||
+    ''
   const proxyTarget = env.VITE_PROXY_TARGET || DEFAULT_PROXY_TARGET
 
   return {
