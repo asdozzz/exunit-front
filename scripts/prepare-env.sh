@@ -10,14 +10,20 @@ set -eu
 
 pick() {
     for name in "$@"; do
-        eval "value=\${$name-}"
-        if [ -n "${value:-}" ]; then
-            printf '%s' "$value"
+        eval "candidate=\${$name-}"
+        if [ -n "${candidate:-}" ]; then
+            printf '%s' "$candidate"
             return 0
         fi
     done
     return 0
 }
+
+# Диагностика: при запуске Unitman печатает это в лог сборки юнита.
+for name in UNITMAN_VITE_API_URL UNITMAN_PV_VITE_API_URL VITE_API_URL VITE_API_URL_PV; do
+    eval "current=\${$name-}"
+    printf '[prepare-env] %s=%s\n' "$name" "${current:-<empty>}"
+done
 
 api_url="$(pick UNITMAN_VITE_API_URL UNITMAN_PV_VITE_API_URL VITE_API_URL VITE_API_URL_PV)"
 api_url_pv="$(pick UNITMAN_PV_VITE_API_URL VITE_API_URL_PV)"
@@ -27,8 +33,12 @@ api_url_pv="$(pick UNITMAN_PV_VITE_API_URL VITE_API_URL_PV)"
 if [ -z "$api_url" ] && [ -f .env.local ]; then
     old_url="$(sed -n 's/^VITE_API_URL=//p' .env.local | head -n 1)"
     old_pv="$(sed -n 's/^VITE_API_URL_PV=//p' .env.local | head -n 1)"
-    [ -n "$old_url" ] && api_url="$old_url"
-    [ -n "$old_pv" ] && api_url_pv="$old_pv"
+    if [ -n "$old_url" ]; then
+        api_url="$old_url"
+    fi
+    if [ -n "$old_pv" ]; then
+        api_url_pv="$old_pv"
+    fi
 fi
 
 {
@@ -36,4 +46,8 @@ fi
     printf 'VITE_API_URL_PV=%s\n' "$api_url_pv"
 } > .env.local
 
-echo "[prepare-env] VITE_API_URL=${api_url:-<empty>}"
+if [ -n "$api_url" ]; then
+    echo "[prepare-env] VITE_API_URL=${api_url}"
+else
+    echo "[prepare-env] VITE_API_URL пуст: фронт будет проксировать /api через Vite"
+fi
