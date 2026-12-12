@@ -1,24 +1,14 @@
 variables:
-  - id: VITE_APP_TITLE
-    label: VITE_APP_TITLE
+  - id: VITE_API_URL
+    label: VITE_API_URL
     type: string
-    defaultValue: "def val"
+    defaultValue: "http://localhost:8081/api"
     helper:
+      # Укажите projectId проекта бэкенда (exunit-php) в Unitman.
       projectId: 01a1973b-e6b8-7081-a590-acbd147068a0
       service: nginx
       port: 8081
       suffix: /api
-
-  - id: TEST_LIST
-    label: Коллекция
-    type: collection
-    options:
-      - id: 1
-        name: first
-
-      - id: 2
-        name: second
-    defaultValue: 1
 
 services:
   app:
@@ -35,9 +25,10 @@ services:
       paths:
         - node_modules/
         - .yarn
+
 build:
   image: asdozzz/dind-unit:latest
-        
+
 prepare:
   - envsubst < .env.dist > .env.local
 
@@ -49,4 +40,3 @@ up:
 
 down:
   - docker-compose down
-
