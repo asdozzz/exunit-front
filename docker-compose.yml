@@ -14,6 +14,9 @@ services:
     environment:
       - NODE_ENV=development
       - VITE_USER_NODE_ENV=development
+      # Пробрасываем значение helper-переменной Unitman в контейнер на этапе up
+      - UNITMAN_VITE_API_URL=${UNITMAN_VITE_API_URL:-}
+      - UNITMAN_PV_VITE_API_URL=${UNITMAN_PV_VITE_API_URL:-}
     ports:
       - 8089:5173
 
