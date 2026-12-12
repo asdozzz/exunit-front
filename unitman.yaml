@@ -14,12 +14,10 @@ variables:
 services:
   app:
     ports:
+      # Единственный реальный порт: Vite (5173 внутри) опубликован как 8089.
+      # Порты 80 и 5043 были наследием шаблона и никем не слушались.
       - port: 8089
         type: 'http'
-      - port: 80
-        type: 'http'
-      - port: 5043
-        type: 'tcp'
     cache:
       files:
         - yarn.lock
