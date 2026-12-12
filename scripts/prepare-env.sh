@@ -8,6 +8,10 @@
 # пустым: это защищает .env.local при повторном `up` без переменных.
 set -eu
 
+# Публичный адрес API по умолчанию: nginx бэкенда опубликован на 8081 рядом
+# с фронтом. Помощник Unitman может подставить сюда ссылку на живой юнит.
+DEFAULT_API_URL="http://localhost:8081/api"
+
 pick() {
     for name in "$@"; do
         eval "candidate=\${$name-}"
@@ -41,13 +45,15 @@ if [ -z "$api_url" ] && [ -f .env.local ]; then
     fi
 fi
 
+# Ни переменной, ни прошлого значения нет — берём адрес бэкенда по умолчанию,
+# чтобы фронт не уходил на собственный origin (`/api`).
+if [ -z "$api_url" ]; then
+    api_url="$DEFAULT_API_URL"
+fi
+
 {
     printf 'VITE_API_URL=%s\n' "$api_url"
     printf 'VITE_API_URL_PV=%s\n' "$api_url_pv"
 } > .env.local
 
-if [ -n "$api_url" ]; then
-    echo "[prepare-env] VITE_API_URL=${api_url}"
-else
-    echo "[prepare-env] VITE_API_URL пуст: фронт будет проксировать /api через Vite"
-fi
+echo "[prepare-env] VITE_API_URL=${api_url}"
