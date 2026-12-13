@@ -12,9 +12,11 @@ const DEFAULT_PROXY_TARGET = 'http://todoback.exunit-php:8081'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
-  // Значение helper-переменной Unitman (в prepare/up приходит как UNITMAN_<ID>,
-  // переменные проекта — как UNITMAN_PV_<ID>). Дополнительно смотрим «сырые»
-  // имена из .env.local — на случай, если Unitman пробросил их без префикса.
+  // Адрес API из переменной Unitman. `loadEnv` с пустым префиксом отдаёт и
+  // process.env контейнера (там UNITMAN_VITE_API_URL проброшен из
+  // docker-compose), причём process.env имеет приоритет над .env.local.
+  // Поэтому значение переменной всегда попадает в `__API_URL__`, даже если
+  // prepare по какой-то причине записал в .env.local другое значение.
   const runtimeApiUrl =
     env.UNITMAN_VITE_API_URL ||
     env.UNITMAN_PV_VITE_API_URL ||

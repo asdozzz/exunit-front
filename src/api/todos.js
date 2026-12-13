@@ -1,7 +1,10 @@
+// __API_URL__ считается в vite.config.js из окружения контейнера: там
+// UNITMAN_VITE_API_URL имеет приоритет над значением из .env.local. Поэтому
+// именно он первый — адрес из переменной Unitman всегда попадает в baseUrl.
 const rawBase = (
+  __API_URL__ ||
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_API_URL_PV ||
-  __API_URL__ ||
   ''
 )
   .trim()

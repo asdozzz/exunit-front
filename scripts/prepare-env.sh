@@ -8,11 +8,9 @@
 # пустым: это защищает .env.local при повторном `up` без переменных.
 set -eu
 
-# Адрес API по умолчанию — DNS-имя юнита бэкенда в сети Unitman (то же, что
-# использует Vite-прокси). localhost не подходит: 8081 не публикуется на хосте,
-# в браузере такой запрос падает с ERR_CONNECTION_REFUSED.
-# Помощник Unitman может подставить сюда ссылку на живой юнит.
-DEFAULT_API_URL="http://todoback.exunit-php:8081/api"
+# Значение по умолчанию, если переменная UNITMAN_VITE_API_URL не задана.
+# Реальный адрес API подставляется из неё (или помощником Unitman).
+DEFAULT_API_URL="http://localhost:8081/api"
 
 pick() {
     for name in "$@"; do
