@@ -10,7 +10,7 @@ const rawBase = (
 // Если адрес API не задан, используем относительный `/api`.
 // В dev-режиме Vite проксирует его в контейнер бэкенда (см. vite.config.js),
 // поэтому браузер не ходит на хост фронта «в никуда».
-const API_BASE = !rawBase ? '/api' : rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`
+let API_BASE = !rawBase ? '/api' : rawBase.endsWith('/api') ? rawBase : `${rawBase}/api`
 
 if (rawBase) {
   console.info(`[todo-api] базовый адрес API: ${API_BASE}`)
@@ -20,11 +20,30 @@ if (rawBase) {
   )
 }
 
-async function request(path = '', options = {}) {
-  const res = await fetch(`${API_BASE}/todos${path}`, {
+function send(path, options) {
+  return fetch(`${API_BASE}/todos${path}`, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   })
+}
+
+async function request(path = '', options = {}) {
+  let res
+  try {
+    res = await send(path, options)
+  } catch (error) {
+    // Адрес из VITE_API_URL может быть недоступен из браузера (например,
+    // порт не опубликован на хосте). Тогда не ломаем приложение, а один раз
+    // переключаемся на прокси Vite (`/api`) и сообщаем об этом в консоль.
+    if (API_BASE === '/api') {
+      throw error
+    }
+    console.warn(
+      `[todo-api] ${API_BASE} недоступен (${error.message}), повтор через прокси фронта: /api`
+    )
+    API_BASE = '/api'
+    res = await send(path, options)
+  }
 
   if (res.status === 204) {
     return null

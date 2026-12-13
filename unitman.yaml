@@ -2,10 +2,11 @@ variables:
   - id: VITE_API_URL
     label: VITE_API_URL
     type: string
-    # Публичный адрес API: nginx бэкенда опубликован на 8081 рядом с фронтом.
-    # Помощник (кнопка-ссылка в форме переменной) может подставить ссылку на
-    # живой юнит бэкенда и переопределить это значение.
-    defaultValue: "http://localhost:8081/api"
+    # Адрес API — DNS-имя юнита бэкенда в сети Unitman (то же, что в
+    # Vite-прокси и что видно в ссылке фронта `todofront.exunit-front`).
+    # localhost здесь не работает: порт 8081 не публикуется на хосте.
+    # Помощник (кнопка-ссылка в форме переменной) может переопределить значение.
+    defaultValue: "http://todoback.exunit-php:8081/api"
     helper:
       # projectId проекта бэкенда (exunit-php) в текущем workspace Unitman.
       # service/port/suffix — nginx бэкенда, публикующий /api.
